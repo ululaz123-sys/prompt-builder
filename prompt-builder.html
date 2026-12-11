@@ -63,6 +63,11 @@
   .pills button { border-radius: 999px; padding: 6px 14px; font-size: 14px; }
   .pills button.on, .tiles button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .tiles button.det { border-style: dashed; border-color: var(--accent); }
+  .tiles.big { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .tiles.big button { padding: 16px; gap: 4px; border-width: 2px; min-height: 108px; }
+  .tiles.big .ic { font-size: 30px; line-height: 1.1; }
+  .tiles.big strong { font-size: 15px; }
+  .tiles.big button.on { box-shadow: 0 0 0 3px var(--accent-soft); }
   .tool-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
   .tiles button { text-align: left; padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 1px; }
@@ -138,7 +143,12 @@
 <main>
   <div>
     <section class="card">
-      <h2 class="step"><b>1</b>Describe your idea <small id="wc"></small></h2>
+      <h2 class="step"><b>1</b>What are you making?</h2>
+      <div class="tiles big" id="types"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><b>2</b>Describe your idea <small id="wc"></small></h2>
       <textarea id="idea" aria-label="Describe your idea" placeholder="Just write it the way you'd tell a friend. For example:&#10;&#10;A landing page for my bakery with the menu, a cake pre-order form and a map. Warm and cozy style, for local customers on their phones."></textarea>
       <div class="genrow">
         <button class="primary" id="genBtn">✨ Generate prompt</button>
@@ -151,14 +161,14 @@
     </section>
 
     <section class="card">
-      <h2 class="step"><b>2</b>Which AI tool will you use? <button class="small" id="rulesBtn" title="Choose the working rules added to the prompt">⚙ Working rules</button></h2>
+      <h2 class="step"><b>3</b>Which AI tool will you use? <button class="small" id="rulesBtn" title="Choose the working rules added to the prompt">⚙ Working rules</button></h2>
       <div class="pills" id="tools"></div>
       <p class="tool-note" id="toolNote"></p>
     </section>
 
     <section class="card">
       <details class="tune" id="tune">
-        <summary><span class="step" style="margin:0"><b>3</b></span>Fine-tune <small>optional: overrides what was detected</small></summary>
+        <summary><span class="step" style="margin:0"><b>4</b></span>Fine-tune <small>optional: overrides what was detected</small></summary>
 
         <p class="sub" id="specTitle">Specifics</p>
         <div id="specific"></div>
@@ -222,6 +232,7 @@
 <dialog id="help" class="help">
   <div class="out-head"><h2>How it works</h2><button id="helpClose">Close</button></div>
   <ol>
+    <li><b>Pick what you're making</b>: Website, App, Video, Document, Game, Data / Script or Other. You can also leave it on Auto-detect.</li>
     <li><b>Describe your idea</b> in your own words, in one sentence or a whole page. Mention who it's for, the must-haves, the style and any details you know, such as length, format or tech.</li>
     <li><b>Pick your AI tool.</b> The prompt adds tips that suit that tool.</li>
     <li><b>Click Generate prompt</b>, then <b>Copy</b> it and paste it into your AI tool. That's it.</li>
@@ -397,8 +408,21 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem("pb2_" + k)) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem("pb2_" + k, JSON.stringify(v)); } catch {} },
 };
-let state = Object.assign({ tool: "claude" }, store.get("state", {}));
-delete state.type; delete state.typeMode; delete state.format;
+let state = Object.assign({ tool: "claude", typeMode: "auto" }, store.get("state", {}));
+delete state.type; delete state.format;
+if (state.typeMode !== "auto" && !TYPES[state.typeMode]) state.typeMode = "auto";
+
+/* Example descriptions shown in the idea box for each project type. */
+const PLACEHOLDERS = {
+  auto: "Just write it the way you'd tell a friend. For example:\n\nA landing page for my bakery with the menu, a cake pre-order form and a map. Warm and cozy style, for local customers on their phones.",
+  web: "For example:\n\nA landing page for my bakery with the menu, a cake pre-order form and a map. Warm and cozy style, for local customers on their phones.",
+  app: "For example:\n\nA habit tracker app with daily check-offs, streaks and a weekly view. Saves data in the browser, no login. Minimal, calm design.",
+  video: "For example:\n\nA 30 second vertical promo video for my coffee ordering app for TikTok, with app screenshots and a download call to action. Energetic and modern.",
+  doc: "For example:\n\nA 10 slide PowerPoint pitch deck for my tutoring business for investors, including problem, solution, market, business model and team. Persuasive and professional.",
+  game: "For example:\n\nA cute endless runner game where a cat jumps over boxes, with a score and high score. Works on phone and desktop.",
+  data: "For example:\n\nA Python script to analyze sales_2026.csv and find my best and worst products, with charts and a short summary.",
+  other: "For example:\n\nA printable weekly meal planner for my family of four, with a shopping list grouped by aisle. Budget-friendly.",
+};
 
 /* ---------- understanding the description ---------- */
 const STYLE_WORDS = ["minimal", "minimalist", "modern", "clean", "playful", "cute", "elegant", "dark", "bright", "colorful", "colourful", "retro", "vintage", "corporate", "professional", "warm", "cozy", "cosy", "bold", "luxurious", "luxury", "futuristic", "pastel", "simple", "fun", "calm", "energetic", "cinematic", "friendly", "sleek", "rustic", "natural", "earthy", "neon", "glassy", "flat", "hand-drawn", "handmade", "premium", "youthful", "serious", "techy"];
@@ -520,7 +544,7 @@ function fieldHTML([kind, id, label, extra]) {
 }
 
 let P = { spec: {} };
-const curType = () => P.type || "other";
+const curType = () => state.typeMode === "auto" ? (P.type || "other") : state.typeMode;
 
 function renderStatic() {
   $("tools").innerHTML = Object.entries(TOOLS).map(([k, t]) =>
@@ -528,13 +552,17 @@ function renderStatic() {
   $("toolNote").textContent = TOOLS[state.tool].note;
 }
 
-/* The specifics fields follow the detected project type. */
+/* Project type tiles; the specifics fields follow the chosen (or detected) type. */
 let renderedType = null;
 function renderType() {
-  const type = curType();
+  const type = curType(), auto = state.typeMode === "auto", found = val("idea") && P.type;
+  $("types").innerHTML = `<button data-type="auto" class="${auto ? "on" : ""}" aria-pressed="${auto}"><span class="ic">🪄</span><strong>Auto-detect</strong><small>${auto && found ? "Found: " + TYPES[type].label : "From your description"}</small></button>` +
+    Object.entries(TYPES).map(([k, t]) =>
+      `<button data-type="${k}" class="${!auto && k === type ? "on" : auto && found && k === type ? "det" : ""}" aria-pressed="${!auto && k === type}"><span class="ic">${t.ic}</span><strong>${t.label}</strong><small>${t.desc}</small></button>`).join("");
+  $("idea").placeholder = PLACEHOLDERS[state.typeMode] || PLACEHOLDERS.auto;
   if (renderedType !== type) {
     saveDraft();
-    $("specTitle").textContent = `${TYPES[type].ic} ${TYPES[type].label} specifics (detected)`;
+    $("specTitle").textContent = `${TYPES[type].ic} ${TYPES[type].label} specifics${auto ? " (detected)" : ""}`;
     $("specific").innerHTML = fieldsOf(type).map(fieldHTML).join("");
     renderedType = type;
     restoreDraft();
@@ -649,7 +677,7 @@ function understood() {
   $("wc").textContent = wc ? `${wc} words` : "";
   if (!idea) { $("chips").innerHTML = `<span class="chip miss">Start typing. Details appear here as they're detected.</span>`; return; }
   const M = merged(), c = [];
-  c.push(`<span class="chip">Type: <b>${esc(TYPES[M.type].label)}</b></span>`);
+  c.push(`<span class="chip">Type: <b>${esc(TYPES[M.type].label)}</b>${state.typeMode === "auto" ? " (auto)" : " (your choice)"}</span>`);
   c.push(M.audience ? `<span class="chip">For: <b>${esc(M.audience)}</b></span>` : `<span class="chip miss">Who it's for?</span>`);
   c.push(M.features.length ? `<span class="chip">Must-haves: <b>${esc(M.features.slice(0, 4).join(", "))}${M.features.length > 4 ? ` +${M.features.length - 4}` : ""}</b></span>` : `<span class="chip miss">Must-have features?</span>`);
   c.push(M.style ? `<span class="chip">Style: <b>${esc(M.style)}</b></span>` : `<span class="chip miss">Style?</span>`);
@@ -723,6 +751,7 @@ function showHistory() {
 $("tools").onclick = e => { const b = e.target.closest("[data-tool]"); if (!b) return; state.tool = b.dataset.tool; renderStatic(); preview(); };
 document.querySelector("main").addEventListener("input", e => { e.target.id === "output" ? score() : preview(); });
 $("genBtn").onclick = generate;
+$("types").onclick = e => { const b = e.target.closest("[data-type]"); if (!b) return; state.typeMode = b.dataset.type; preview(); };
 $("rulesBtn").onclick = () => $("rules").showModal();
 $("rulesClose").onclick = () => $("rules").close();
 $("rules").addEventListener("change", preview);
@@ -751,7 +780,7 @@ $("clearBtn").onclick = e => {
   }
   delete b.dataset.armed; b.textContent = "Clear";
   formEls().forEach(el => { if (el.type !== "checkbox") el.value = ""; });
-  $("output").value = ""; store.set("draft", {}); store.set("generated", false); preview(); toast("Cleared");
+  $("output").value = ""; store.set("draft", {}); store.set("generated", false); state.typeMode = "auto"; preview(); toast("Cleared");
 };
 $("histBtn").onclick = showHistory;
 $("histClose").onclick = () => $("hist").close();
