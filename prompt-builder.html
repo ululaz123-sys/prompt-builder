@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Builder for AI Coding Tools</title>
+<meta name="claude:search" content="A prompt builder form that turns a project idea into a clear, structured brief for AI coding tools such as Claude Code, OpenAI Codex, Cursor, GitHub Copilot and Gemini CLI. Pick the tool and project type (website, app, video, document, game, data script), fill in details, and copy the generated prompt with a best-practice checklist and strength meter. Clean card layout with numbered steps and a light and dark theme. Also known as a prompt generator or prompt template tool.">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+<style>
+  :root {
+    --bg: #f4f3fb; --panel: #ffffff; --ink: #1c1b29; --muted: #625f78;
+    --line: #e4e2f0; --accent: #4f46e5; --accent-2: #7c3aed; --accent-ink: #fff;
+    --accent-soft: #eeedfd; --field: #fafaff; --ok: #0f8a5f; --warn: #b45309;
+    --shadow: 0 1px 2px rgba(28,27,41,.04), 0 8px 24px rgba(28,27,41,.06);
+  }
+  [data-theme="dark"] {
+    --bg: #12111a; --panel: #1c1b27; --ink: #ecebf5; --muted: #a3a0b8;
+    --line: #2f2d40; --accent: #8b85ff; --accent-2: #b794ff; --accent-ink: #12111a;
+    --accent-soft: #26243a; --field: #171621; --ok: #3ccf91; --warn: #f0a646;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 8px 14px; transition: border-color .15s, background .15s, transform .1s; }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); border: 0; font-weight: 600; }
+  button.ghost { background: transparent; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Header */
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95 60%, #6d28d9); color: #fff; padding: 28px 24px 70px; }
+  .top { max-width: 1320px; margin: 0 auto; display: flex; gap: 16px; align-items: flex-start; }
+  .brand { flex: 1; }
+  .brand h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+  .logo { width: 38px; height: 38px; border-radius: 11px; background: rgba(255,255,255,.15); display: grid; place-items: center; font-size: 20px; }
+  .brand p { margin: 6px 0 0; color: #d9d6ff; max-width: 620px; }
+  header button { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.2); }
+  header button:hover { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.4); }
+
+  main { max-width: 1320px; margin: -46px auto 40px; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+  .card + .card { margin-top: 18px; }
+
+  .step { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 16px; }
+  .step b { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 13px; flex: none; }
+  .step span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: auto; }
+
+  /* Pills & tiles */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pills button { border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .pills button.on, .tiles button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .tool-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .tiles button { text-align: left; padding: 12px 14px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; }
+  .tiles .ic { font-size: 22px; }
+  .tiles strong { font-size: 14px; }
+  .tiles small { color: var(--muted); font-size: 12px; line-height: 1.35; font-weight: 400; }
+
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  label small { font-weight: 400; color: var(--muted); }
+  input[type=text], textarea, select { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; transition: border-color .15s, box-shadow .15s; }
+  textarea { min-height: 70px; resize: vertical; }
+  input[type=text]:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .top { flex-wrap: wrap; } }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 560px) { .checks { grid-template-columns: 1fr; } }
+  .checks label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 0; font-size: 14px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+  .checks label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .checks input { accent-color: var(--accent); margin-top: 3px; }
+  .example { float: right; font-size: 13px; padding: 5px 12px; }
+
+  /* Output */
+  .out { position: sticky; top: 16px; align-self: start; display: flex; flex-direction: column; max-height: calc(100vh - 32px); }
+  .out-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .out-head h2 { margin: 0; font-size: 16px; flex: 1; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; padding: 4px 10px; border-radius: 7px; font-size: 13px; background: transparent; }
+  .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .meter { margin: 16px 0 12px; }
+  .meter-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .meter-top b { font-weight: 600; }
+  .bar { height: 8px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; transition: width .3s; }
+  .tips { font-size: 13px; color: var(--muted); margin: 8px 0 0; padding: 0; list-style: none; }
+  .tips li::before { content: "→ "; color: var(--warn); }
+  #output { flex: 1; min-height: 320px; font: 13px/1.6 "Cascadia Code", ui-monospace, Consolas, monospace; white-space: pre-wrap; background: var(--field); }
+  .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .actions .primary { flex: 1; padding: 11px; font-size: 15px; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: right; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 10px); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 10px; opacity: 0; transition: .2s; pointer-events: none; font-weight: 500; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--ink); width: min(680px, 92vw); padding: 22px; box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgba(10,8,30,.5); backdrop-filter: blur(2px); }
+  dialog h2 { margin: 0; font-size: 18px; flex: 1; }
+  .hist-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; display: flex; gap: 8px; align-items: center; }
+  .hist-item div { flex: 1; min-width: 0; }
+  .hist-item p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-item small { color: var(--muted); }
+  .help ol { padding-left: 20px; } .help li { margin: 6px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 30px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <h1><span class="logo">✦</span>Prompt Builder</h1>
+      <p>Turn your idea into a clear, complete brief for any AI coding tool: Claude Code, Codex, Cursor, Copilot, Gemini and more.</p>
+    </div>
+    <button id="getBtn">Get the app ⬇</button>
+    <button id="helpBtn">How it works</button>
+    <button id="histBtn">History</button>
+    <button id="themeBtn" aria-label="Toggle dark mode">◐</button>
+  </div>
+</header>
+
+<main>
+  <div>
+    <section class="card">
+      <h2 class="step"><b>1</b>Which AI tool will you use?</h2>
+      <div class="pills" id="tools"></div>
+      <p class="tool-note" id="toolNote"></p>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><b>2</b>What are you making?</h2>
+      <div class="tiles" id="types"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><b>3</b>The idea <button class="example" id="exampleBtn">Fill in an example</button></h2>
+      <label for="goal">What do you want to make? <small>one or two sentences</small></label>
+      <textarea id="goal" placeholder="e.g. A landing page for my bakery that shows the menu and lets people order a cake"></textarea>
+      <div class="row">
+        <div><label for="audience">Who is it for?</label><input type="text" id="audience" placeholder="e.g. local customers, my team, students"></div>
+        <div><label for="why">Why do you need it?</label><input type="text" id="why" placeholder="e.g. take orders without phone calls"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><b>4</b><span id="specTitle" style="margin:0;color:inherit;font-size:16px">Specifics</span></h2>
+      <div id="specific"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><b>5</b>Details <span>more detail, better result</span></h2>
+      <label for="features">Must-have features or content <small>one per line</small></label>
+      <textarea id="features" placeholder="Menu with prices&#10;Order form&#10;Contact info"></textarea>
+      <div class="row">
+        <div><label for="style">Look &amp; feel</label><input type="text" id="style" placeholder="e.g. warm, minimal, playful, corporate"></div>
+        <div><label for="refs">References or examples</label><input type="text" id="refs" placeholder="links, or 'like X but Y'"></div>
+      </div>
+      <label for="context">Files or info the AI should use <small>paths, assets, data, brand colors</small></label>
+      <input type="text" id="context" placeholder="e.g. logo in ./assets/logo.png, data in sales.csv">
+      <label for="constraints">Rules &amp; things to avoid <small>one per line</small></label>
+      <textarea id="constraints" placeholder="No paid services&#10;Must work offline"></textarea>
+      <label for="done">It's done when… <small>how you'll judge the result</small></label>
+      <textarea id="done" placeholder="Opens in the browser with no errors&#10;Order form works on a phone"></textarea>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><b>6</b>How the AI should work</h2>
+      <div class="checks" id="checks"></div>
+    </section>
+  </div>
+
+  <section class="card out" aria-label="Generated prompt">
+    <div class="out-head">
+      <h2>Your prompt</h2>
+      <div class="seg" id="format" title="Prompt format">
+        <button data-f="md">Markdown</button><button data-f="xml">XML tags</button>
+      </div>
+    </div>
+    <div class="meter">
+      <div class="meter-top"><span>Prompt strength</span><b id="score">—</b></div>
+      <div class="bar"><i id="bar"></i></div>
+      <ul class="tips" id="tips"></ul>
+    </div>
+    <textarea id="output" spellcheck="false" aria-label="Prompt text" placeholder="Fill in the form. Your prompt appears here, and you can edit it before copying."></textarea>
+    <div class="actions">
+      <button class="primary" id="copyBtn">Copy prompt</button>
+      <button id="saveBtn">Save</button>
+      <button id="dlBtn" title="Download as a .md file">Download</button>
+      <button id="clearBtn" class="ghost">Clear</button>
+    </div>
+    <div class="meta" id="meta"></div>
+  </section>
+</main>
+<footer>Everything stays in your browser. Nothing is sent anywhere. Use "Get the app" to keep your own offline copy. Shortcut: Ctrl+Enter copies the prompt.</footer>
+
+<dialog id="hist">
+  <div class="out-head"><h2>Saved prompts</h2><button id="exportBtn">Export</button><button id="importBtn">Import</button><button id="histClose">Close</button></div>
+  <div id="importBox" hidden>
+    <label for="importText">Paste exported prompts <small>or choose a .json file</small></label>
+    <textarea id="importText" placeholder='[{"text": "...", "type": "web", "tool": "claude"}]'></textarea>
+    <div class="actions"><input type="file" id="importFile" accept=".json,application/json"><button class="primary" id="importGo">Add to history</button></div>
+  </div>
+  <div id="histList"></div>
+</dialog>
+
+<dialog id="help" class="help">
+  <div class="out-head"><h2>How it works</h2><button id="helpClose">Close</button></div>
+  <ol>
+    <li><b>Pick your AI tool.</b> The prompt adds small tips that suit that tool, such as which instruction file it reads.</li>
+    <li><b>Pick what you're making.</b> You'll get questions that fit that kind of project.</li>
+    <li><b>Fill in what you know.</b> Blank fields are left out. The strength meter shows what would help most.</li>
+    <li><b>Copy the prompt</b> and paste it into your AI tool. You can edit it here first.</li>
+  </ol>
+  <p>Each project type adds a <b>quality checklist</b> with that type's best practices, such as mobile layout and accessibility for websites, or safe areas and readable text for videos. You can turn it off in step 6.</p>
+  <p><b>Markdown or XML?</b> Both work with every tool. XML tags can help Claude-based tools keep sections apart.</p>
+  <p>Your draft and saved prompts are kept in this browser only. To share this tool, send someone the HTML file. They just double-click it to use it.</p>
+</dialog>
+<dialog id="getApp" class="help">
+  <div class="out-head"><h2>Get your own copy</h2><button id="getClose">Close</button></div>
+  <p>This whole tool is a single HTML file. Save it on your computer and open it in any browser. You don't need an account or an internet connection.</p>
+  <div class="actions">
+    <button class="primary" id="saveApp">Download prompt-builder.html</button>
+    <button id="copyApp">Copy the code</button>
+  </div>
+  <div id="copySteps">
+    <p><b>If the download doesn't work here,</b> click <b>Copy the code</b> and then:</p>
+    <ol>
+      <li>Open <b>Notepad</b> (Windows) or <b>TextEdit</b> (Mac: choose Format → Make Plain Text).</li>
+      <li>Paste, then save the file as <b>prompt-builder.html</b>. On Windows, set "Save as type" to <b>All files</b>.</li>
+      <li>Double-click the file to open it in your browser. You can bookmark it or pin it for quick access.</li>
+    </ol>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="app">
+/* A clean copy of this page, taken before anything is drawn, for "Get the app". */
+const SOURCE = (() => {
+  const r = document.documentElement.cloneNode(true);
+  r.removeAttribute("data-theme");
+  r.querySelectorAll("script:not(#app), base").forEach(e => e.remove());
+  return "<!DOCTYPE html>\n" + r.outerHTML;
+})();
+
+const TOOLS = {
+  claude:  { label: "Claude Code", file: "CLAUDE.md", note: "Tip: use plan mode for big projects. Claude reads CLAUDE.md for project rules." },
+  codex:   { label: "OpenAI Codex", file: "AGENTS.md", note: "Codex reads AGENTS.md for project rules." },
+  cursor:  { label: "Cursor", file: ".cursor/rules", note: "Cursor reads project rules from .cursor/rules. Use Agent mode for building." },
+  copilot: { label: "GitHub Copilot", file: ".github/copilot-instructions.md", note: "Use Copilot's agent mode so it can create and edit files." },
+  gemini:  { label: "Gemini CLI", file: "GEMINI.md", note: "Gemini CLI reads GEMINI.md for project rules." },
+  chat:    { label: "Chat app (no file access)", file: null, note: "For ChatGPT, Claude.ai, Gemini and similar chats: the AI will give you complete files to copy." },
+  other:   { label: "Other / any", file: null, note: "A general prompt that works with any AI model." },
+};
+
+const TYPES = {
+  web: { ic: "🌐", label: "Website", desc: "Landing pages, portfolios, stores",
+    role: "an expert front-end developer and web designer",
+    fields: [
+      ["row", [["select", "webKind", "Kind of site", ["Landing page", "Portfolio", "Blog", "Business site", "Online store", "Dashboard", "Other"]],
+               ["select", "stack", "Tech", ["Plain HTML/CSS/JS (single file)", "Plain HTML/CSS/JS (multiple files)", "React + Vite", "Next.js", "Astro", "WordPress", "Let the AI choose"]]]],
+      ["text", "pages", "Pages / sections", "e.g. Home, Menu, About, Contact"],
+      ["select", "deploy", "Where it will be hosted", ["Just local for now", "GitHub Pages", "Cloudflare", "Vercel / Netlify", "Not sure"]],
+    ],
+    quality: ["Responsive: looks right on phones, tablets and desktops", "Accessible: semantic HTML, alt text, good color contrast, works with a keyboard", "Fast: optimized images, no unnecessary libraries", "SEO basics: page titles, meta descriptions, readable URLs", "No errors in the browser console"],
+    example: { goal: "A landing page for my small bakery that shows the menu and lets people pre-order cakes", audience: "local customers on their phones", why: "take orders without phone calls", features: "Hero with photo and tagline\nMenu with prices\nCake pre-order form\nOpening hours and map", style: "warm, cozy, handmade feel", done: "Works on a phone\nForm shows a confirmation message", s_webKind: "Landing page", s_stack: "Plain HTML/CSS/JS (single file)" } },
+  app: { ic: "📱", label: "App", desc: "Web, desktop, mobile or CLI tools",
+    role: "a senior software engineer",
+    fields: [
+      ["row", [["select", "platform", "Platform", ["Web app", "Desktop app", "Mobile app", "Command-line tool", "Browser extension", "Let the AI choose"]],
+               ["text", "stack", "Language / framework", "e.g. Python, React, Flutter"]]],
+      ["row", [["select", "data", "Data storage", ["None", "Local (browser / file)", "Database (e.g. Supabase, SQLite)", "Let the AI choose"]],
+               ["select", "auth", "User accounts / login", ["Not needed", "Needed", "Not sure"]]]],
+    ],
+    quality: ["Clear, simple folder structure", "Validate input and show friendly error messages", "No secrets or API keys in the code: use environment variables", "A README with setup and run steps", "Tests for the core logic"],
+    example: { goal: "A simple habit tracker where I tick off daily habits and see my streaks", audience: "just me, on my laptop and phone", why: "stay consistent with daily routines", features: "Add / remove habits\nTick off today\nStreak counter\nWeekly view", style: "clean and calm", done: "Data is still there after a refresh\nWorks on mobile", s_platform: "Web app", s_data: "Local (browser / file)", s_auth: "Not needed" } },
+  video: { ic: "🎬", label: "Video", desc: "Promos, explainers, shorts",
+    role: "an expert motion designer and video engineer",
+    fields: [
+      ["row", [["select", "videoKind", "Kind of video", ["Explainer", "Product promo", "Social media short", "Animated slides", "Data / chart animation", "Intro / title", "Other"]],
+               ["select", "stack", "Tool", ["Remotion (React)", "HyperFrames (HTML)", "FFmpeg", "Manim", "Let the AI choose"]]]],
+      ["row", [["text", "length", "Length", "e.g. 30 seconds"],
+               ["select", "ratio", "Aspect ratio", ["16:9 (YouTube)", "9:16 (Reels / TikTok / Shorts)", "1:1 (square)", "4:5 (feed)"]]]],
+      ["textarea", "scenes", "Scenes / storyboard", "Logo reveal\nThe problem\nThe solution\nCall to action"],
+      ["text", "audio", "Music / voiceover / captions", "e.g. upbeat music, captions on"],
+    ],
+    quality: ["Text is large enough to read on a phone and stays inside the safe area", "Consistent fonts, colors and motion style", "Pacing matches the music / voiceover; each scene has time to read", "Export as MP4 (H.264), 30 fps, at the right resolution for the aspect ratio", "Show preview stills of key frames before the full render"],
+    example: { goal: "A 30-second promo video for my coffee ordering app", audience: "young professionals on Instagram", why: "launch announcement", features: "App screenshots\nKey benefit: order ahead, skip the line\nDownload call to action", style: "energetic, modern, brown and cream colors", done: "Renders to MP4\nAll text readable on a phone", s_videoKind: "Product promo", s_length: "30 seconds", s_ratio: "9:16 (Reels / TikTok / Shorts)", s_scenes: "Logo reveal\nLong coffee queue (problem)\nOrdering in the app (solution)\nDownload now" } },
+  doc: { ic: "📄", label: "Document", desc: "Reports, slides, CVs, sheets",
+    role: "a professional writer and document designer",
+    fields: [
+      ["row", [["select", "docKind", "Kind of document", ["Report", "Proposal", "Presentation / slides", "Resume / CV", "Guide / manual", "Letter", "Spreadsheet", "Other"]],
+               ["select", "format", "Output format", ["Word (.docx)", "PDF", "PowerPoint (.pptx)", "Excel (.xlsx)", "Google Docs / Sheets", "Markdown", "HTML page"]]]],
+      ["row", [["text", "tone", "Tone", "e.g. formal, friendly, persuasive"],
+               ["text", "length", "Length", "e.g. 2 pages, 10 slides"]]],
+      ["textarea", "outline", "Outline / sections", "Introduction\nFindings\nRecommendations"],
+      ["text", "lang", "Language", "e.g. English, Bahasa Indonesia"],
+    ],
+    quality: ["Clear heading structure and consistent styles", "Easy to skim: short paragraphs, bullet lists, tables where useful", "Facts and numbers are sourced, or marked as needing a check", "Proofread for spelling, grammar and consistent terms", "Layout checked in the final format: no overflowing text or broken pages"],
+    example: { goal: "A 10-slide pitch deck for my online tutoring business", audience: "potential investors", why: "raise a small seed round", features: "Problem and solution\nMarket size\nBusiness model\nTeam\nThe ask", style: "clean, confident, lots of white space", done: "Opens in PowerPoint\nEvery slide has one clear message", s_docKind: "Presentation / slides", s_format: "PowerPoint (.pptx)", s_tone: "persuasive", s_length: "10 slides" } },
+  game: { ic: "🎮", label: "Game", desc: "Browser, mobile or desktop games",
+    role: "an experienced game developer",
+    fields: [
+      ["row", [["text", "genre", "Genre & core mechanic", "e.g. endless runner, tap to jump"],
+               ["select", "stack", "Tech", ["Single HTML file (canvas)", "Phaser", "Godot", "Unity", "Let the AI choose"]]]],
+      ["row", [["text", "controls", "Controls", "e.g. keyboard + touch"],
+               ["text", "assets", "Art & sound", "e.g. simple shapes, retro sounds"]]],
+    ],
+    quality: ["Runs smoothly at 60 fps", "Responsive controls on keyboard and touch", "Clear start screen, game over and restart", "Difficulty ramps up gradually", "Sound can be muted; the high score is saved"],
+    example: { goal: "A simple endless runner where a cat jumps over boxes", audience: "casual players on phones", why: "a fun side project", features: "Score and high score\nSpeed increases over time\nStart and game-over screens", style: "cute, pastel colors", done: "Playable on phone and desktop\nNo lag", s_genre: "Endless runner, tap or press space to jump", s_stack: "Single HTML file (canvas)", s_controls: "Space / tap" } },
+  data: { ic: "📊", label: "Data / Script", desc: "Analysis, automation, charts",
+    role: "an expert data engineer and analyst",
+    fields: [
+      ["row", [["select", "task", "Task", ["Analyze a file", "Automate a chore", "Clean / convert data", "Chart / dashboard", "Collect data from the web", "Other"]],
+               ["select", "stack", "Language", ["Python", "PowerShell", "JavaScript / Node", "SQL", "Excel formulas", "Let the AI choose"]]]],
+      ["row", [["text", "input", "Input", "e.g. sales.csv, a folder of photos"],
+               ["text", "outputWant", "Desired output", "e.g. summary + chart PNG"]]],
+    ],
+    quality: ["Never change the original files: write results to new files", "Check the input and report bad or missing rows", "A repeatable script with comments explaining each step", "Summarize findings in plain words with key numbers", "Charts are labeled with titles, axes and units"],
+    example: { goal: "Analyze my monthly sales spreadsheet and find my best and worst products", audience: "me and my business partner", why: "decide what to restock", features: "Top 10 products by revenue\nMonth-over-month trend\nProducts with falling sales", done: "A one-page summary plus charts", s_task: "Analyze a file", s_stack: "Python", s_input: "sales_2026.xlsx", s_outputWant: "summary.md + charts as PNG" } },
+  other: { ic: "✨", label: "Other", desc: "Anything else",
+    role: "an expert in this field",
+    fields: [["text", "kind", "Kind of thing", "e.g. a design, a plan, a browser automation"]],
+    quality: ["Well organized and easy to understand", "Check the result against every requirement before finishing"],
+    example: { goal: "A weekly meal planner with a shopping list", audience: "my family of four", features: "7-day plan\nShopping list grouped by aisle\nBudget-friendly", done: "Printable on one page", s_kind: "A printable planner (HTML)" } },
+};
+
+const CHECKS = [
+  ["ask", "Ask me questions before starting", true],
+  ["plan", "Show a plan and wait for my OK", true],
+  ["quality", "Add the best-practice checklist", true],
+  ["simple", "Keep it simple, no extra features", true],
+  ["verify", "Test it before saying it's done", true],
+  ["explain", "Tell me how to open / run it", true],
+  ["beginner", "Explain in plain, beginner-friendly words", false],
+  ["steps", "Build in small steps and check in with me", false],
+  ["git", "Use git and commit after each step", false],
+  ["rules", "Save key decisions to the tool's rules file", false],
+];
+
+const $ = id => document.getElementById(id);
+const inFrame = (() => { try { return window.self !== window.top; } catch { return true; } })();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem("pb2_" + k)) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem("pb2_" + k, JSON.stringify(v)); } catch {} },
+};
+let state = Object.assign({ type: "web", tool: "claude", format: "md" }, store.get("state", {}));
+
+/* ---------- render ---------- */
+function fieldHTML([kind, id, label, extra]) {
+  if (kind === "row") return `<div class="row">${id.map(f => `<div>${fieldHTML(f)}</div>`).join("")}</div>`;
+  const lbl = `<label for="s_${id}">${label}</label>`;
+  if (kind === "select") return lbl + `<select id="s_${id}" data-label="${label}"><option value="">Choose…</option>${extra.map(o => `<option>${esc(o)}</option>`).join("")}</select>`;
+  if (kind === "textarea") return lbl + `<textarea id="s_${id}" data-label="${label}" placeholder="${esc(extra)}"></textarea>`;
+  return lbl + `<input type="text" id="s_${id}" data-label="${label}" placeholder="${esc(extra)}">`;
+}
+
+function render() {
+  $("tools").innerHTML = Object.entries(TOOLS).map(([k, t]) =>
+    `<button data-tool="${k}" class="${k === state.tool ? "on" : ""}" aria-pressed="${k === state.tool}">${t.label}</button>`).join("");
+  $("toolNote").textContent = TOOLS[state.tool].note;
+  $("types").innerHTML = Object.entries(TYPES).map(([k, t]) =>
+    `<button data-type="${k}" class="${k === state.type ? "on" : ""}" aria-pressed="${k === state.type}"><span class="ic">${t.ic}</span><strong>${t.label}</strong><small>${t.desc}</small></button>`).join("");
+  $("specTitle").textContent = TYPES[state.type].label + " specifics";
+  $("specific").innerHTML = TYPES[state.type].fields.map(fieldHTML).join("");
+  document.querySelectorAll("#format button").forEach(b => b.classList.toggle("on", b.dataset.f === state.format));
+  restoreDraft();
+}
+
+$("checks").innerHTML = CHECKS.map(([id, label, on]) =>
+  `<label><input type="checkbox" id="c_${id}" ${on ? "checked" : ""}> ${label}</label>`).join("");
+
+/* ---------- build prompt ---------- */
+const val = id => ($(id)?.value || "").trim();
+const lines = s => s.split("\n").map(l => l.trim().replace(/^([-*•]|\d+[.)])\s+/, "")).filter(Boolean);
+const on = id => $("c_" + id)?.checked;
+
+function sections() {
+  const t = TYPES[state.type], tool = TOOLS[state.tool], S = [];
+  const g = val("goal").replace(/\.$/, "");
+  const what = !g ? `a ${t.label.toLowerCase()}`
+    : /^(a|an|the|my|some)\b/i.test(g) ? g[0].toLowerCase() + g.slice(1) : `the following: ${g}`;
+
+  let intro = `Act as ${t.role}. I want you to build ${what}.`;
+  if (val("audience")) intro += ` It's for ${val("audience")}.`;
+  if (val("why")) intro += ` Purpose: ${val("why")}.`;
+  S.push({ key: "goal", title: "Goal", body: intro });
+
+  const spec = [...$("specific").querySelectorAll("[data-label]")].filter(el => el.value.trim())
+    .map(el => el.tagName === "TEXTAREA"
+      ? `- ${el.dataset.label}:\n${lines(el.value).map((l, i) => `  ${i + 1}. ${l}`).join("\n")}`
+      : `- ${el.dataset.label}: ${el.value.trim()}`);
+  if (spec.length) S.push({ key: "specs", title: "Specs", body: spec.join("\n") });
+
+  if (val("features")) S.push({ key: "requirements", title: "Must include", body: lines(val("features")).map(l => "- " + l).join("\n") });
+
+  const look = [];
+  if (val("style")) look.push(`- Style: ${val("style")}`);
+  if (val("refs")) look.push(`- References: ${val("refs")}`);
+  if (look.length) S.push({ key: "look_and_feel", title: "Look & feel", body: look.join("\n") });
+
+  if (val("context")) S.push({ key: "context", title: "Files & info to use", body: val("context") });
+  if (on("quality")) S.push({ key: "quality_bar", title: "Quality bar", body: t.quality.map(q => "- " + q).join("\n") });
+  if (val("constraints")) S.push({ key: "constraints", title: "Rules & things to avoid", body: lines(val("constraints")).map(l => "- " + l).join("\n") });
+  if (val("done")) S.push({ key: "done_when", title: "Done when", body: lines(val("done")).map(l => "- [ ] " + l).join("\n") });
+
+  const how = [];
+  if (tool.file) how.push(`If the project has a ${tool.file} file, follow its rules.`);
+  if (on("ask")) how.push("Before you start, ask me up to 5 questions, but only ones where my answer would change what you build. Use sensible defaults for anything else and tell me which ones you picked.");
+  if (on("plan")) how.push(`Then show me a short plan (files, steps, main choices) and wait for my OK before building${state.tool === "claude" ? " (use plan mode)" : ""}.`);
+  if (on("simple")) how.push("Keep it simple: build only what I asked for. No extra features, pages or abstractions.");
+  if (on("steps")) how.push("Build in small steps and check in with me after each major piece.");
+  if (on("git")) how.push("Use git: start a repository if there isn't one, and make a clear commit after each working step.");
+  if (state.tool === "chat") how.push("You can't access my files, so give me every file complete (no '...rest stays the same'), with its file name and where to save it.");
+  if (on("verify")) how.push(state.tool === "chat"
+    ? "Check your code carefully for errors before giving it to me, and tell me how to test it."
+    : "Test or preview the result yourself before telling me it's done. Fix any errors, and tell me honestly what you could not check.");
+  if (on("explain")) how.push("When you're finished, tell me exactly how to open or run it, where the files are, and what to do next.");
+  if (on("beginner")) how.push("I'm not an expert, so explain your choices in plain language and avoid jargon.");
+  if (on("rules") && tool.file) how.push(`Save key decisions and project conventions to ${tool.file} so future sessions follow them.`);
+  if (how.length) S.push({ key: "how_to_work", title: "How to work", body: how.map(h => "- " + h).join("\n") });
+  return S;
+}
+
+function build() {
+  const S = sections();
+  $("output").value = state.format === "xml"
+    ? S.map(s => `<${s.key}>\n${s.body}\n</${s.key}>`).join("\n\n")
+    : S.map((s, i) => i === 0 ? s.body : `## ${s.title}\n${s.body}`).join("\n\n");
+  score();
+  saveDraft();
+}
+
+function score() {
+  const checks = [
+    [val("goal").length >= 25, 25, "Describe your idea in a full sentence"],
+    [!!val("done"), 20, "Say what 'done' looks like. It matters most for a good result"],
+    [!!val("features"), 15, "List the must-have features or content"],
+    [[...$("specific").querySelectorAll("[data-label]")].filter(e => e.value.trim()).length >= 2, 15, "Fill in at least 2 specifics in step 4"],
+    [!!val("audience"), 10, "Say who it's for"],
+    [!!(val("style") || val("refs")), 10, "Add a style or reference example"],
+    [!!val("constraints") || !!val("context"), 5, "Add any rules or files the AI should use"],
+  ];
+  const pts = checks.reduce((n, [ok, p]) => n + (ok ? p : 0), 0);
+  const label = pts >= 90 ? "Excellent" : pts >= 70 ? "Strong" : pts >= 40 ? "Okay" : "Needs more";
+  $("score").textContent = `${label} · ${pts}%`;
+  $("score").style.color = pts >= 70 ? "var(--ok)" : pts >= 40 ? "inherit" : "var(--warn)";
+  $("bar").style.width = pts + "%";
+  $("tips").innerHTML = checks.filter(c => !c[0]).slice(0, 3).map(c => `<li>${c[2]}</li>`).join("");
+  const words = $("output").value.split(/\s+/).filter(Boolean).length;
+  $("meta").textContent = `${words} words · for ${TOOLS[state.tool].label}`;
+}
+
+/* ---------- persistence ---------- */
+const formEls = () => [...document.querySelectorAll("main input, main textarea:not(#output), main select")];
+function saveDraft() {
+  const d = store.get("draft", {});
+  formEls().forEach(el => d[el.id] = el.type === "checkbox" ? el.checked : el.value);
+  store.set("draft", d); store.set("state", state);
+}
+function restoreDraft() {
+  const d = store.get("draft", {});
+  formEls().forEach(el => { if (el.id in d) el.type === "checkbox" ? (el.checked = d[el.id]) : (el.value = d[el.id]); });
+}
+
+/* ---------- actions ---------- */
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
+
+async function copy() {
+  const text = $("output").value;
+  if (!text) return toast("Nothing to copy yet");
+  try { await navigator.clipboard.writeText(text); }
+  catch { $("output").select(); document.execCommand("copy"); }
+  toast(`Copied. Paste it into ${TOOLS[state.tool].label}`);
+}
+
+function download(name, text, type = "text/markdown") {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function save() {
+  const text = $("output").value; if (!text) return toast("Nothing to save yet");
+  const h = store.get("history", []);
+  h.unshift({ text, type: state.type, tool: state.tool, when: new Date().toLocaleString() });
+  store.set("history", h.slice(0, 100)); toast("Saved to history");
+}
+
+function showHistory() {
+  const h = store.get("history", []);
+  $("histList").innerHTML = h.length ? h.map((x, i) => `<div class="hist-item"><div><p>${esc(x.text.split("\n").find(l => l && !l.startsWith("<")) || "")}</p>
+    <small>${TYPES[x.type]?.ic || ""} ${TYPES[x.type]?.label || ""} · ${TOOLS[x.tool]?.label || ""} · ${esc(x.when)}</small></div>
+    <button data-load="${i}">Load</button><button data-del="${i}" aria-label="Delete">✕</button></div>`).join("")
+    : "<p style='color:var(--muted)'>No saved prompts yet. Click <b>Save</b> under a prompt to keep it here.</p>";
+  if (!$("hist").open) $("hist").showModal();
+}
+
+/* ---------- events ---------- */
+$("tools").onclick = e => { const b = e.target.closest("[data-tool]"); if (!b) return; saveDraft(); state.tool = b.dataset.tool; render(); build(); };
+$("types").onclick = e => { const b = e.target.closest("[data-type]"); if (!b) return; saveDraft(); state.type = b.dataset.type; render(); build(); };
+$("format").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; state.format = b.dataset.f; render(); build(); };
+document.querySelector("main").addEventListener("input", e => { e.target.id === "output" ? score() : build(); });
+$("exampleBtn").onclick = () => {
+  const ex = TYPES[state.type].example;
+  ["goal", "audience", "why", "features", "style", "refs", "context", "constraints", "done"].forEach(id => $(id).value = "");
+  $("specific").querySelectorAll("[data-label]").forEach(el => el.value = "");
+  Object.entries(ex).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+  build(); toast("Example filled in. Change it to fit your idea");
+};
+$("copyBtn").onclick = copy;
+$("saveBtn").onclick = save;
+$("dlBtn").onclick = () => { if (!$("output").value) return toast("Nothing to download yet"); download(`prompt-${state.type}.md`, $("output").value); };
+$("clearBtn").onclick = e => {
+  const b = e.currentTarget;
+  if (!b.dataset.armed) {
+    b.dataset.armed = 1; b.textContent = "Click again to clear";
+    clearTimeout(b._h); b._h = setTimeout(() => { delete b.dataset.armed; b.textContent = "Clear"; }, 3000);
+    return;
+  }
+  delete b.dataset.armed; b.textContent = "Clear";
+  formEls().forEach(el => { if (el.type !== "checkbox") el.value = ""; });
+  store.set("draft", {}); build(); toast("Cleared");
+};
+$("histBtn").onclick = showHistory;
+$("histClose").onclick = () => $("hist").close();
+$("helpBtn").onclick = () => $("help").showModal();
+$("helpClose").onclick = () => $("help").close();
+$("histList").onclick = e => {
+  const h = store.get("history", []), d = e.target.dataset;
+  if (d.load) { const x = h[d.load]; $("output").value = x.text; score(); $("hist").close(); toast("Loaded. Edit it here, then copy"); }
+  if (d.del) { h.splice(d.del, 1); store.set("history", h); showHistory(); }
+};
+$("exportBtn").onclick = async () => {
+  const json = JSON.stringify(store.get("history", []), null, 2);
+  if (!inFrame) return download("prompt-history.json", json, "application/json");
+  try { await navigator.clipboard.writeText(json); toast("Copied. Send it to someone, who can paste it in Import"); }
+  catch { toast("Couldn't copy. Your browser blocked it"); }
+};
+$("importBtn").onclick = () => { $("importBox").hidden = !$("importBox").hidden; };
+$("importFile").onchange = async e => { if (e.target.files[0]) $("importText").value = await e.target.files[0].text(); e.target.value = ""; };
+$("importGo").onclick = () => {
+  try {
+    const items = JSON.parse($("importText").value);
+    if (!Array.isArray(items)) throw 0;
+    const clean = items.filter(x => x && typeof x.text === "string").map(x => ({ text: x.text, type: String(x.type || ""), tool: String(x.tool || ""), when: String(x.when || "") }));
+    store.set("history", [...clean, ...store.get("history", [])].slice(0, 100));
+    $("importText").value = ""; $("importBox").hidden = true;
+    showHistory(); toast(`Imported ${clean.length} prompts`);
+  } catch { toast("That isn't a prompt history export"); }
+};
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); copy(); } });
+
+const setTheme = t => { document.documentElement.dataset.theme = t; store.set("theme", t); };
+setTheme(store.get("theme", null) || document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+if (inFrame) $("dlBtn").hidden = true; // downloads are blocked on hosted pages
+
+/* Get the app: a direct download where allowed, otherwise copy the code. */
+let hostDownloads = null;
+if (inFrame && window.claude && window.claude.use) window.claude.use("downloads").then(d => { hostDownloads = d; }).catch(() => {});
+const canDownload = () => !inFrame || !!hostDownloads;
+$("getBtn").onclick = () => {
+  $("saveApp").hidden = !canDownload();
+  $("copyApp").classList.toggle("primary", !canDownload());
+  $("getApp").showModal();
+};
+$("getClose").onclick = () => $("getApp").close();
+$("saveApp").onclick = async () => {
+  try {
+    if (!inFrame) download("prompt-builder.html", SOURCE, "text/html");
+    else await hostDownloads.save({ filename: "prompt-builder.html", data: SOURCE });
+    toast("Saved. Open the file to use it offline");
+  } catch { toast("Download was blocked. Use Copy the code instead"); }
+};
+$("copyApp").onclick = async () => {
+  try { await navigator.clipboard.writeText(SOURCE); toast("Code copied. Paste it into Notepad and save as .html"); }
+  catch { toast("Couldn't copy. Your browser blocked it"); }
+};
+$("themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+render(); build();
+if (!store.get("seenHelp", false)) { store.set("seenHelp", true); $("help").showModal(); }
+</script>
+</body>
+</html>
