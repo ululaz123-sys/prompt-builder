@@ -224,6 +224,7 @@
     <button class="primary" id="saveApp">Download prompt-builder.html</button>
     <button id="copyApp">Copy the code</button>
   </div>
+  <p id="ghLink">Or download it from GitHub: <a href="https://ululaz123-sys.github.io/prompt-builder/" target="_blank" rel="noopener">ululaz123-sys.github.io/prompt-builder</a>. Open it and click <b>Get the app</b> there to download in one click.</p>
   <div id="copySteps">
     <p><b>If the download doesn't work here,</b> click <b>Copy the code</b> and then:</p>
     <ol>
@@ -564,6 +565,7 @@ const canDownload = () => !inFrame || !!hostDownloads;
 $("getBtn").onclick = () => {
   $("saveApp").hidden = !canDownload();
   $("copyApp").classList.toggle("primary", !canDownload());
+  $("ghLink").hidden = location.hostname.endsWith("github.io");
   $("getApp").showModal();
 };
 $("getClose").onclick = () => $("getApp").close();
